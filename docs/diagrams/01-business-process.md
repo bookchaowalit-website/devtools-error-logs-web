@@ -12,32 +12,33 @@ flowchart LR
   LOGS["lib/error-logs.ts LOGS (4 sample rows)"] --> PAGE
   PAGE --> WIN["window switch 24h / 7d / 30d"]
   WIN --> RANGE["logsInRange: 24h = newest 3, 7d and 30d = all 4"]
-  RANGE --> BOARD["signal table, status counts, chart"]
+  RANGE --> BOARD["signal table, status counts, per-row share bars (no chart)"]
   BOARD --> PICK["pickSelected: chosen row, else first visible"]
   PICK --> PANEL["incident panel: state, name, detail, service, time"]
   AGENT["MCP client"] --> RPC["POST /api/mcp JSON-RPC"]
   RPC -->|"get_all, get_by_id, in_range"| LOGS
   RPC -->|"unknown tool, bad range or id, unknown method, bad JSON"| ERR["HTTP 400 JSON-RPC error"]
   V -->|"/more-projects"| REDIR["308 redirect to bookchaowalit.com"]
-  PAGE -.->|"errors only, if DSN set"| SENTRY["Sentry (PII scrubbed)"]
-  PUSH["push or PR to main"] --> CI["GitHub CI: lint, typecheck, tests with coverage gate, build, security scan"]
+  PAGE -.->|"errors only, if DSN set"| SENTRY["Sentry (request, user, breadcrumbs, extra, URL queries removed; error text otherwise sent)"]
+  PUSH["push or PR to main"] --> CI["GitHub CI: lint, typecheck, tests with coverage gate, build, security scan (no deploy job)"]
+  PUSH -.->|"separate path"| VDEP["Vercel deploy: CLI, Git link points to old repo [ต้องยืนยัน]"]
 ```
 
 Sources: `lib/error-logs.ts`, `components/error-board.tsx`, `components/dashboard-shell.tsx`, `app/page.tsx`, `app/api/mcp/route.ts`, `next.config.ts`, `lib/sentry.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
 
 ข้อเท็จจริงสำคัญจากโค้ด:
 
-- ไม่มีการรับ error จริง ไม่มี storage; เลือกช่วงเวลาหรือโหลดซ้ำแล้วสถานะไม่ถูกเก็บ; ตัวเลขและเวลาเป็นค่าคงที่ในโค้ด
+- ไม่มีการรับ error จริง ไม่มี storage; โหลดหน้าใหม่แล้วสถานะที่เลือกหาย; ระหว่างสลับช่วงเวลา `selectedId` ไม่ถูกล้าง (เลือกแถวใน 7d แล้วสลับ 24h จะแสดงแถวแรกชั่วคราว กลับ 7d แล้วแถวเดิมถูกเปิดอีก); ตัวเลขและเวลาเป็นค่าคงที่ในโค้ด
 - README ระบุ `app/more-projects/page.tsx` แต่ไฟล์นี้ไม่มีใน repo; พฤติกรรมจริงคือ redirect ใน `next.config.ts`
 - ไม่มี workflow deploy ใน repo; ตาม PRODUCT.md (2026-10-23) deploy ด้วย Vercel CLI และ Git link ชี้ repo เก่า [ต้องยืนยัน] สถานะวันนี้
-- `NEXT_PUBLIC_SENTRY_DSN` บน production: [ต้องยืนยัน]
+- `NEXT_PUBLIC_SENTRY_DSN` บน production: [ต้องยืนยัน]; เมื่อเปิด Sentry (`lib/sentry.ts`) `beforeSend` ลบ request, user, breadcrumbs, extra, contexts นอก platform, ตัด query/hash และลบ frame vars แต่ไม่ได้กรองข้อมูลอื่นในข้อความ error; error report เป็นข้อมูลเดียวที่ออกจากเบราว์เซอร์นอกจาก `/api/mcp`
 
 ## To-Be (จาก PRODUCT.md §Live URL and deploy state)
 
 ```mermaid
 flowchart LR
-  PUSH["push to main"] --> CI["GitHub CI"]
-  CI --> GIT["Vercel Git link to devtools-error-logs-web"]
+  PUSH["push to main"] --> CI["GitHub CI (checks only)"]
+  PUSH --> GIT["Vercel Git link to devtools-error-logs-web (not gated by CI unless Deployment Checks set [ต้องยืนยัน])"]
   GIT --> LIVE["error-logs.bookchaowalit.com runs latest main"]
 ```
 
