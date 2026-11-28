@@ -21,7 +21,7 @@ flowchart LR
   V -->|"/more-projects"| REDIR["308 redirect to bookchaowalit.com"]
   PAGE -.->|"errors only, if DSN set"| SENTRY["Sentry (request, user, breadcrumbs, extra, URL queries removed; error text otherwise sent)"]
   PUSH["push or PR to main"] --> CI["GitHub CI: lint, typecheck, tests with coverage gate, build, security scan (no deploy job)"]
-  PUSH -.->|"separate path"| VDEP["Vercel deploy: CLI, Git link points to old repo [ต้องยืนยัน]"]
+  PUSH -.->|"separate path"| VDEP["Vercel deploy: Vercel Git link deploys push to main (verified 2026-11-28)"]
 ```
 
 Sources: `lib/error-logs.ts`, `components/error-board.tsx`, `components/dashboard-shell.tsx`, `app/page.tsx`, `app/api/mcp/route.ts`, `next.config.ts`, `lib/sentry.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
@@ -30,7 +30,7 @@ Sources: `lib/error-logs.ts`, `components/error-board.tsx`, `components/dashboar
 
 - ไม่มีการรับ error จริง ไม่มี storage; โหลดหน้าใหม่แล้วสถานะที่เลือกหาย; ระหว่างสลับช่วงเวลา `selectedId` ไม่ถูกล้าง (เลือกแถวใน 7d แล้วสลับ 24h จะแสดงแถวแรกชั่วคราว กลับ 7d แล้วแถวเดิมถูกเปิดอีก); ตัวเลขและเวลาเป็นค่าคงที่ในโค้ด
 - README ระบุ `app/more-projects/page.tsx` แต่ไฟล์นี้ไม่มีใน repo; พฤติกรรมจริงคือ redirect ใน `next.config.ts`
-- ไม่มี workflow deploy ใน repo; ตาม PRODUCT.md (2026-10-23) deploy ด้วย Vercel CLI และ Git link ชี้ repo เก่า [ต้องยืนยัน] สถานะวันนี้
+- ไม่มี workflow deploy ใน repo; Vercel Git link ของโปรเจกต์ `bookchaowalit-error-logs-frontend` deploy push ไป `main` (ตรวจผ่าน Vercel API 2026-11-28); production รันตรงกับ `main` HEAD 9ad7d2b (deploy ผ่าน Vercel Git, ตรวจ 2026-11-28)
 - `NEXT_PUBLIC_SENTRY_DSN` บน production: [ต้องยืนยัน]; เมื่อเปิด Sentry (`lib/sentry.ts`) `beforeSend` ลบ request, user, breadcrumbs, extra, contexts นอก platform, ตัด query/hash และลบ frame vars แต่ไม่ได้กรองข้อมูลอื่นในข้อความ error; error report เป็นข้อมูลเดียวที่ออกจากเบราว์เซอร์นอกจาก `/api/mcp`
 
 ## To-Be (จาก PRODUCT.md §Live URL and deploy state)
@@ -48,10 +48,9 @@ Sources: `PRODUCT.md` (owner action D9)
 
 | ID | As-Is → To-Be | Status | Owner | Evidence |
 |---|---|---|---|---|
-| G1 | deploy ด้วย CLI และ Git link ชี้ repo เก่า (site ตามหลัง main) → เชื่อม Vercel Git กับ `devtools-error-logs-web` | decide | owner | `PRODUCT.md` owner action D9 [ต้องยืนยัน] สถานะปัจจุบัน |
+| G1 | deploy ด้วย CLI และ Git link ชี้ repo เก่า (site ตามหลัง main) → เชื่อม Vercel Git กับ `devtools-error-logs-web` | done | owner | `PRODUCT.md` owner action D9; Vercel API 2026-11-28: project `bookchaowalit-error-logs-frontend` Git link → `bookchaowalit-website/devtools-error-logs-web`, production branch `main` |
 | G2 | README อ้าง `app/more-projects/page.tsx` ที่ไม่มีใน repo → README ตรงกับโค้ด (redirect ใน `next.config.ts`) | todo | claude | `README.md` §Code map; `next.config.ts` |
 
 ## Open questions
 
-- Vercel Git link ของโปรเจกต์ `bookchaowalit-error-logs-frontend` ยังชี้ repo เก่าอยู่หรือไม่
 - `NEXT_PUBLIC_SENTRY_DSN` ตั้งบน production หรือไม่
