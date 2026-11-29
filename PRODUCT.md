@@ -32,10 +32,9 @@ A portfolio visitor who wants to see a calm triage UI: a time window, a signal t
 ## Live URL and deploy state
 
 - Live: https://error-logs.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-error-logs-frontend` is deployed only by CLI (last production 2026-10-08, commit
-  8a8043d, next 16.3.8) and its Git link names the old repository (`bookchaowalit/bookchaowalit-error-logs-frontend`),
-  so a push to `main` does not deploy. The live site lags `main` (old template MCP route, no Sentry, no CVE patch)
-  until it is deployed by the coordinator or the owner reconnects Vercel Git to this repository (owner action D9).
+- The Vercel project `bookchaowalit-error-logs-frontend` is Git-linked to this repository with production branch
+  `main`, so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API). On that date production was main HEAD
+  9ad7d2b, deployed via Vercel Git. CI and the Vercel deploy run separately.
 - `NEXT_PUBLIC_SENTRY_DSN` is set on the Vercel project (Sentry project `devtools-error-logs-web`, org `personal-yu0`).
 
 ## Boundaries

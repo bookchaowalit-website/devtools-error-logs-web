@@ -4,7 +4,7 @@ A sample "signal room" for reading client error samples: four hard-coded signals
 on a board you can narrow to a 24h, 7d or 30d window, with the chosen signal's detail in an incident panel.
 Sample data only, kept in the code; nothing is ingested.
 
-Live: https://error-logs.bookchaowalit.com (deployed by Vercel CLI; it lags `main`, see `PRODUCT.md`).
+Live: https://error-logs.bookchaowalit.com (deployed by Vercel Git on push to `main`, see `PRODUCT.md`).
 
 ## What it does not do
 
