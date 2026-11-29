@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Bookchaowalit", url: "https://bookchaowalit.com" }],
   metadataBase: new URL("https://error-logs.bookchaowalit.com"),
   alternates: { canonical: "/" },
-  openGraph: { type: "website", title: "Error Logs | Bookchaowalit", description, siteName: "Bookchaowalit", ...SOCIAL_CARD.openGraph },
+  openGraph: { type: "website", url: "https://error-logs.bookchaowalit.com", title: "Error Logs | Bookchaowalit", description, siteName: "Bookchaowalit", ...SOCIAL_CARD.openGraph },
   twitter: SOCIAL_CARD.twitter,
   robots: { index: true, follow: true },
 };
